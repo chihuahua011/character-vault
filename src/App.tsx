@@ -1,10 +1,12 @@
 import { getVersion } from "@tauri-apps/api/app";
 import { useEffect, useRef, useState } from "react";
+import AppTopBar from "./components/AppTopBar";
 import AvatarCropDialog from "./components/AvatarCropDialog";
 import CharacterEditor from "./components/CharacterEditor";
 import CharacterList from "./components/CharacterList";
 import ErrorBanner from "./components/ErrorBanner";
 import FolderSetupPanel from "./components/FolderSetupPanel";
+import LibraryPage from "./components/LibraryPage";
 import SettingsPage from "./components/SettingsPage";
 import { SettingsContext } from "./contexts/SettingsContext";
 import { useCharacters } from "./hooks/useCharacters";
@@ -34,6 +36,15 @@ import { listenForCloseRequests } from "./services/windowService";
 import type { SettingsFormValues } from "./types/appSettings";
 import type { FolderCheckResult } from "./types/folderCheckResult";
 import "./App.scss";
+
+// True when the key was pressed while typing in a text box (or a similar field).
+function isTypingInTextField(eventTarget: EventTarget | null): boolean {
+    return (
+        eventTarget instanceof HTMLElement &&
+        (eventTarget.isContentEditable ||
+            ["INPUT", "TEXTAREA", "SELECT"].includes(eventTarget.tagName))
+    );
+}
 
 function App() {
     const [charactersFolderPath, setCharactersFolderPath] = useState<
@@ -99,16 +110,23 @@ function App() {
         availableTags.includes(tag),
     );
 
-    const visibleCharacters = sortCharacters(
-        characters.filter((loadedCharacter) =>
-            characterMatchesFilters(
-                loadedCharacter.character,
-                searchText,
-                activeFilterTags,
-            ),
-        ),
+    // The sidebar lists every character; the library only the ones that match
+    // the search and the tag filters. Both use the order from the settings.
+    const sortedCharacters = sortCharacters(
+        characters,
         settings.characterSortOrder,
     );
+    const visibleCharacters = sortedCharacters.filter((loadedCharacter) =>
+        characterMatchesFilters(
+            loadedCharacter.character,
+            searchText,
+            activeFilterTags,
+        ),
+    );
+
+    // The sidebar (character list) only shows while a character is open.
+    const isSidebarVisible =
+        usableFolderPath !== null && selectedCharacter !== null;
 
     function handleTagToggled(tag: string) {
         setSelectedFilterTags(
@@ -148,10 +166,27 @@ function App() {
     //   Ctrl+Shift+S  save every character with unsaved changes (autosave off)
     //   Ctrl+N        new character
     //   Ctrl+,        open or close the settings page
+    //   Escape        close the open character and go back to the library
     // Ctrl+S is always claimed, so the browser's own "save page" window never
     // appears. The other shortcuts do nothing while the crop window is open.
+    // Escape only counts when nothing else wants it: not while typing in a
+    // text box, not on the settings page, and not when another part of the app
+    // already used the key (for example to cancel renaming a field).
     useEffect(() => {
         function handleKeyDown(event: KeyboardEvent) {
+            if (event.key === "Escape") {
+                if (
+                    !event.defaultPrevented &&
+                    selectedCharacter !== null &&
+                    !isSettingsOpen &&
+                    !isCropDialogOpen &&
+                    !isTypingInTextField(event.target)
+                ) {
+                    handleBackToLibraryClicked();
+                }
+                return;
+            }
+
             if (!event.ctrlKey && !event.metaKey) {
                 return;
             }
@@ -374,6 +409,21 @@ function App() {
         }
     }
 
+    // Closes the open character. The library takes its place, and edits that
+    // are not saved yet stay in memory (with a dot on the character's tile).
+    async function handleBackToLibraryClicked() {
+        if (await leaveSettingsIfAllowed()) {
+            selectCharacter(null);
+        }
+    }
+
+    // Duplicating from the library keeps you in the library, where the copy
+    // appears as a new tile. (The hook opens the copy, so go back right away.)
+    async function handleDuplicateFromLibraryClicked(folderName: string) {
+        await duplicateCharacter(folderName);
+        selectCharacter(null);
+    }
+
     async function handleNewCharacterClicked() {
         if (await leaveSettingsIfAllowed()) {
             createCharacter();
@@ -395,7 +445,7 @@ function App() {
         }
     }
 
-    // The main area shows one of three things.
+    // The main area shows one of four things.
     function renderMainArea() {
         if (isSettingsOpen) {
             return (
@@ -425,9 +475,22 @@ function App() {
 
         if (selectedCharacter === null) {
             return (
-                <p className="app-layout__hint">
-                    Select a character, or create a new one.
-                </p>
+                <LibraryPage
+                    charactersFolderPath={usableFolderPath}
+                    characters={visibleCharacters}
+                    totalCharacterCount={characters.length}
+                    onCharacterOpened={handleCharacterSelected}
+                    onNewCharacterClicked={handleNewCharacterClicked}
+                    onDuplicateClicked={handleDuplicateFromLibraryClicked}
+                    onDeleteClicked={handleDeleteClicked}
+                    searchText={searchText}
+                    onSearchTextChanged={setSearchText}
+                    availableTags={availableTags}
+                    activeTags={activeFilterTags}
+                    onTagToggled={handleTagToggled}
+                    onClearFiltersClicked={handleClearFiltersClicked}
+                    unsavedFolderNames={unsavedFolderNames}
+                />
             );
         }
 
@@ -478,47 +541,58 @@ function App() {
 
     return (
         <div className="app-layout">
-            <aside className="app-layout__sidebar">
-                <h1 className="app-layout__title">Character Vault</h1>
+            {/* The sidebar is only there while a character is open. */}
+            {usableFolderPath !== null && selectedCharacter !== null && (
+                <aside className="app-layout__sidebar">
+                    <h1 className="app-layout__title">Character Vault</h1>
 
-                {usableFolderPath !== null && (
                     <CharacterList
                         charactersFolderPath={usableFolderPath}
-                        characters={visibleCharacters}
-                        selectedFolderName={
-                            selectedCharacter?.folderName ?? null
-                        }
+                        characters={sortedCharacters}
+                        selectedFolderName={selectedCharacter.folderName}
                         onCharacterSelected={handleCharacterSelected}
                         onNewCharacterClicked={handleNewCharacterClicked}
-                        searchText={searchText}
-                        onSearchTextChanged={setSearchText}
-                        availableTags={availableTags}
-                        activeTags={activeFilterTags}
-                        onTagToggled={handleTagToggled}
-                        onClearFiltersClicked={handleClearFiltersClicked}
+                        onBackToLibraryClicked={handleBackToLibraryClicked}
                         unsavedFolderNames={unsavedFolderNames}
                         onSaveAllClicked={saveAllUnsavedCharacters}
                     />
+
+                    <button
+                        className="button-secondary app-layout__settings-button"
+                        onClick={handleSettingsButtonClicked}
+                    >
+                        Settings
+                    </button>
+
+                    {appVersion !== null && (
+                        <p className="app-layout__version">
+                            Version {appVersion}
+                        </p>
+                    )}
+                </aside>
+            )}
+
+            <div className="app-layout__body">
+                {/* Without the sidebar, the title, version and Settings button live in a top bar. */}
+                {!isSidebarVisible && (
+                    <AppTopBar
+                        appVersion={appVersion}
+                        unsavedCount={unsavedFolderNames.length}
+                        onSaveAllClicked={saveAllUnsavedCharacters}
+                        onSettingsClicked={handleSettingsButtonClicked}
+                    />
                 )}
 
-                <button
-                    className="button-secondary app-layout__settings-button"
-                    onClick={handleSettingsButtonClicked}
-                >
-                    Settings
-                </button>
-
-                {appVersion !== null && (
-                    <p className="app-layout__version">Version {appVersion}</p>
-                )}
-            </aside>
-
-            <main className="app-layout__content">
-                <ErrorBanner errors={errors} onDismissClicked={dismissError} />
-                <SettingsContext.Provider value={settings}>
-                    {renderMainArea()}
-                </SettingsContext.Provider>
-            </main>
+                <main className="app-layout__content">
+                    <ErrorBanner
+                        errors={errors}
+                        onDismissClicked={dismissError}
+                    />
+                    <SettingsContext.Provider value={settings}>
+                        {renderMainArea()}
+                    </SettingsContext.Provider>
+                </main>
+            </div>
 
             {isCropDialogOpen &&
                 usableFolderPath !== null &&

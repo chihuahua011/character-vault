@@ -13,4 +13,15 @@
     color: vars.$muted-text-color;
     font-weight: bold;
   }
+
+  &--square {
+    border-radius: 0;
+  }
+
+  // No fixed size: as wide as the container (a library tile), with a big letter.
+  &--fluid {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    font-size: 3rem;
+  }
 }

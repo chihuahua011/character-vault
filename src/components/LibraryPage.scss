@@ -1,0 +1,66 @@
+@use "../styles/variables" as vars;
+
+.library-page {
+    display: flex;
+    flex-direction: column;
+    gap: vars.$spacing-medium;
+
+    &__toolbar {
+        display: flex;
+        gap: vars.$spacing-medium;
+    }
+
+    &__search {
+        flex: 1;
+        padding: vars.$spacing-small vars.$spacing-medium;
+        border: 1px solid vars.$panel-border-color;
+        border-radius: vars.$border-radius;
+        background-color: vars.$background-color;
+        color: vars.$text-color;
+        font-size: 1rem;
+
+        &:focus {
+            border-color: vars.$accent-color;
+            outline: none;
+        }
+    }
+
+    &__tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    &__tag {
+        padding: 2px 10px;
+        border-radius: 999px;
+        background-color: vars.$panel-border-color;
+        color: vars.$muted-text-color;
+        font-size: 0.85rem;
+
+        &:hover {
+            background-color: vars.$secondary-hover-color;
+        }
+
+        &--active,
+        &--active:hover {
+            background-color: vars.$accent-color;
+            color: white;
+        }
+    }
+
+    &__empty {
+        margin: 0;
+        color: vars.$muted-text-color;
+    }
+
+    // As many columns as fit, each at least 220px wide, sharing the free
+    // space. The grid adapts to the window size without any code.
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: vars.$spacing-medium;
+        margin: 0;
+        padding: 0;
+    }
+}

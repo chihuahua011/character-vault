@@ -31,13 +31,19 @@
         text-align: center;
     }
 
-    &__content {
+    // Everything right of the sidebar: an optional top bar and the content.
+    &__body {
+        display: flex;
         flex: 1;
-        padding: vars.$spacing-large;
-        overflow-y: auto;
+        flex-direction: column;
+        min-width: 0; // lets the library grid shrink with the window
+        min-height: 0;
     }
 
-    &__hint {
-        color: vars.$muted-text-color;
+    &__content {
+        flex: 1;
+        min-height: 0; // so only the content scrolls, not the whole page
+        padding: vars.$spacing-large;
+        overflow-y: auto;
     }
 }

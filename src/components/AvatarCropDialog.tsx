@@ -69,6 +69,10 @@ function AvatarCropDialog({
     useEffect(() => {
         function handleKeyDown(event: KeyboardEvent) {
             if (event.key === "Escape") {
+                // Tells the rest of the app that this key press is used up.
+                // Without it, App would also treat the same key press as
+                // "go back to the library" once this window has closed.
+                event.preventDefault();
                 onCancelClicked();
             }
         }

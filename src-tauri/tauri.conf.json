@@ -13,9 +13,9 @@
     "windows": [
       {
         "title": "Character Vault",
-        "width": 1100,
+        "width": 1200,
         "height": 750,
-        "minWidth": 800,
+        "minWidth": 975,
         "minHeight": 500
       }
     ],

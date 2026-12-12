@@ -4,19 +4,14 @@ import "./CharacterList.scss";
 
 interface CharacterListProps {
     charactersFolderPath: string;
-    // Only the characters that pass the current search and tag filters.
+    // Every character, in the order chosen in the settings. (Searching and
+    // filtering happen on the library page.)
     characters: LoadedCharacter[];
     selectedFolderName: string | null;
     onCharacterSelected: (folderName: string) => void;
     onNewCharacterClicked: () => void;
-
-    searchText: string;
-    onSearchTextChanged: (newSearchText: string) => void;
-    // Every tag in use, and the ones currently used as filters.
-    availableTags: string[];
-    activeTags: string[];
-    onTagToggled: (tag: string) => void;
-    onClearFiltersClicked: () => void;
+    // Closes the open character and shows the library again.
+    onBackToLibraryClicked: () => void;
 
     // Only filled while autosave is off: characters with edits not saved yet.
     unsavedFolderNames: string[];
@@ -29,68 +24,25 @@ function CharacterList({
     selectedFolderName,
     onCharacterSelected,
     onNewCharacterClicked,
-    searchText,
-    onSearchTextChanged,
-    availableTags,
-    activeTags,
-    onTagToggled,
-    onClearFiltersClicked,
+    onBackToLibraryClicked,
     unsavedFolderNames,
     onSaveAllClicked,
 }: CharacterListProps) {
-    const isFilterActive = searchText.trim() !== "" || activeTags.length > 0;
-
     return (
         <div className="character-list">
+            <button
+                className="button-secondary"
+                onClick={onBackToLibraryClicked}
+            >
+                ← Library
+            </button>
+
             <button onClick={onNewCharacterClicked}>+ New character</button>
-
-            <input
-                className="character-list__search"
-                type="search"
-                value={searchText}
-                placeholder="Search characters..."
-                onChange={(event) => onSearchTextChanged(event.target.value)}
-            />
-
-            {availableTags.length > 0 && (
-                <div className="character-list__tags">
-                    {availableTags.map((tag) => (
-                        <button
-                            key={tag}
-                            className={
-                                activeTags.includes(tag)
-                                    ? "character-list__tag character-list__tag--active"
-                                    : "character-list__tag"
-                            }
-                            onClick={() => onTagToggled(tag)}
-                        >
-                            {tag}
-                        </button>
-                    ))}
-                </div>
-            )}
-
-            {isFilterActive && (
-                <button
-                    className="button-secondary"
-                    onClick={onClearFiltersClicked}
-                >
-                    Clear search and filters
-                </button>
-            )}
 
             {unsavedFolderNames.length > 0 && (
                 <button onClick={onSaveAllClicked}>
                     Save all ({unsavedFolderNames.length})
                 </button>
-            )}
-
-            {characters.length === 0 && (
-                <p className="character-list__empty">
-                    {isFilterActive
-                        ? "No characters match."
-                        : "No characters yet."}
-                </p>
             )}
 
             <ul className="character-list__items">

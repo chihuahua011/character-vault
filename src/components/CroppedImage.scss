@@ -7,6 +7,12 @@
         border-radius: 50%;
     }
 
+    // No fixed size: as wide as the container, and as tall as it is wide.
+    &--fluid {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+    }
+
     &__picture {
         position: absolute;
         object-fit: cover; // fill the box and cut the extra, never stretch

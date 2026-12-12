@@ -16,7 +16,11 @@ comments throughout.
 
 - **Characters folder:** choose where your characters are saved. The app
   checks that the folder exists and is writable, and remembers your choice.
-- **Character library:** create, rename, duplicate and delete characters.
+- **Library:** the app opens on a grid of tiles, one per character, with the
+  picture, name, first three tags and the size in tokens. Search by name, tags
+  or any text, filter by tags, and duplicate or delete from a tile. Click a tile
+  to open the character; "← Library" (or Escape) closes it again. While a
+  character is open, a list of all characters stays on the left.
 - **Personality sheet:** Appearance, Backstory, Traits, Speech style,
   Likes/Dislikes, Goals, Relationships and Sexual preferences.
 - **Context sheet:** Context, Setting, Engagement and System rules.
@@ -61,8 +65,9 @@ comments throughout.
   the likely cause and the technical details underneath. Dismiss them, or they
   go away by themselves once the same action works again.
 - **Keyboard shortcuts:** Ctrl+N new character, Ctrl+, open or close the
-  settings, Ctrl+S save the open character and Ctrl+Shift+S save every
-  character with unsaved changes (the two save shortcuts are for manual saving).
+  settings, Escape close the open character, Ctrl+S save the open character and
+  Ctrl+Shift+S save every character with unsaved changes (the two save
+  shortcuts are for manual saving).
 - **Autosave:** edits are written to disk a moment after you stop typing.
 - **Dark mode** interface.
 
@@ -236,7 +241,11 @@ npm version minor --no-git-tag-version   # or "patch", or an exact number like 0
 Then:
 
 1. Set the same `version` in `src-tauri/Cargo.toml`.
-2. Commit, tag and push:
+2. Set the same number on the `X-AppImage-Version=` line in
+   `src-tauri/desktop-template.desktop`. App managers such as Gear Lever show
+   it as the version. The release workflow overwrites it with the version from
+   `package.json`, so this only matters for builds on your own machine.
+3. Commit, tag and push:
 
 ```bash
 git commit -am "release: v0.4.0"

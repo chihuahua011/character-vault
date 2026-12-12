@@ -6,7 +6,8 @@ interface CroppedImageProps {
     imageUrl: string;
     // null shows the middle of the picture
     crop: AvatarCrop | null;
-    sizeInPixels: number;
+    // Without a size the window fills the width of its container and stays square.
+    sizeInPixels?: number;
     alt: string;
     // true: a circle (the avatar), false: a square (the crop dialog's window)
     isRound: boolean;
@@ -21,6 +22,18 @@ interface CroppedImageProps {
 // `object-position` and `left`/`top` then slide it around by `focusX` and
 // `focusY`. The window (overflow: hidden) shows what is left in view.
 // None of this needs to know how big the picture is.
+// Builds the class names: round or square, and fluid when there is no fixed size.
+function getClassName(isRound: boolean, isFluid: boolean): string {
+    const classNames = ["cropped-image"];
+    if (isRound) {
+        classNames.push("cropped-image--round");
+    }
+    if (isFluid) {
+        classNames.push("cropped-image--fluid");
+    }
+    return classNames.join(" ");
+}
+
 function CroppedImage({
     imageUrl,
     crop,
@@ -33,10 +46,12 @@ function CroppedImage({
 
     return (
         <div
-            className={
-                isRound ? "cropped-image cropped-image--round" : "cropped-image"
+            className={getClassName(isRound, sizeInPixels === undefined)}
+            style={
+                sizeInPixels === undefined
+                    ? undefined
+                    : { width: sizeInPixels, height: sizeInPixels }
             }
-            style={{ width: sizeInPixels, height: sizeInPixels }}
         >
             <img
                 className="cropped-image__picture"

@@ -1,0 +1,28 @@
+@use "../styles/variables" as vars;
+
+.app-top-bar {
+    display: flex;
+    gap: vars.$spacing-medium;
+    align-items: baseline;
+    padding: vars.$spacing-medium vars.$spacing-large;
+    border-bottom: 1px solid vars.$panel-border-color;
+    background-color: vars.$panel-color;
+
+    &__title {
+        margin: 0;
+        font-size: 1.25rem;
+    }
+
+    &__version {
+        color: vars.$muted-text-color;
+        font-size: 0.8rem;
+    }
+
+    // margin-left: auto pushes the buttons to the right edge.
+    &__actions {
+        display: flex;
+        gap: vars.$spacing-small;
+        align-items: center;
+        margin-left: auto;
+    }
+}
