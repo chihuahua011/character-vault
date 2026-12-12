@@ -10,6 +10,11 @@ It is built primarily for Linux and ships as an AppImage (see
 learning project: the code is written to be read, with descriptive names and
 comments throughout.
 
+<img width="1199" height="776" alt="image" src="https://github.com/user-attachments/assets/7114d72c-27df-493a-a798-5a2cacd34abc" />
+<img width="1199" height="776" alt="image" src="https://github.com/user-attachments/assets/c772b441-46a4-4290-b804-835fdae8509e" />
+
+---
+
 ## Features
 
 ### Available now
