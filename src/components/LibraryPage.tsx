@@ -1,6 +1,11 @@
 import type { CSSProperties } from "react";
 import type { LoadedCharacter } from "../types/character";
 import {
+    STATUS_FILTERS,
+    STATUS_LABELS,
+    type StatusFilter,
+} from "../utils/characterStatus";
+import {
     getVisibleTagCount,
     MAX_TILE_WIDTH_IN_PIXELS,
     MIN_TILE_WIDTH_IN_PIXELS,
@@ -29,6 +34,11 @@ interface LibraryPageProps {
     activeTags: string[];
     onTagToggled: (tag: string) => void;
     onClearFiltersClicked: () => void;
+    // Show every character, or only the ones in one status. The counts are
+    // for the buttons, e.g. "Completed (3)".
+    statusFilter: StatusFilter;
+    onStatusFilterChanged: (newStatusFilter: StatusFilter) => void;
+    statusCounts: Record<StatusFilter, number>;
 
     // Only filled while autosave is off: characters with edits not saved yet.
     unsavedFolderNames: string[];
@@ -54,11 +64,17 @@ function LibraryPage({
     activeTags,
     onTagToggled,
     onClearFiltersClicked,
+    statusFilter,
+    onStatusFilterChanged,
+    statusCounts,
     unsavedFolderNames,
     tileMinWidthInPixels,
     onTileMinWidthChanged,
 }: LibraryPageProps) {
-    const isFilterActive = searchText.trim() !== "" || activeTags.length > 0;
+    const isFilterActive =
+        searchText.trim() !== "" ||
+        activeTags.length > 0 ||
+        statusFilter !== "all";
 
     function renderGridOrMessage() {
         if (totalCharacterCount === 0) {
@@ -141,6 +157,30 @@ function LibraryPage({
                 </label>
                 <button onClick={onNewCharacterClicked}>+ New character</button>
             </div>
+
+            {totalCharacterCount > 0 && (
+                <div
+                    className="library-page__status-filter"
+                    role="group"
+                    aria-label="Filter by status"
+                >
+                    {STATUS_FILTERS.map((filter) => (
+                        <button
+                            key={filter}
+                            className={
+                                filter === statusFilter
+                                    ? "library-page__status-button library-page__status-button--active"
+                                    : "library-page__status-button"
+                            }
+                            aria-pressed={filter === statusFilter}
+                            onClick={() => onStatusFilterChanged(filter)}
+                        >
+                            {filter === "all" ? "All" : STATUS_LABELS[filter]} (
+                            {statusCounts[filter]})
+                        </button>
+                    ))}
+                </div>
+            )}
 
             {availableTags.length > 0 && (
                 <div className="library-page__tags">

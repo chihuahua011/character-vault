@@ -40,6 +40,31 @@
         }
     }
 
+    // Buttons that act as one group: the chosen one is highlighted.
+    &__status-filter {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    &__status-button {
+        padding: 4px 12px;
+        border-radius: vars.$border-radius;
+        background-color: vars.$panel-border-color;
+        color: vars.$muted-text-color;
+        font-size: 0.85rem;
+
+        &:hover {
+            background-color: vars.$secondary-hover-color;
+        }
+
+        &--active,
+        &--active:hover {
+            background-color: vars.$accent-color;
+            color: white;
+        }
+    }
+
     &__tags {
         display: flex;
         flex-wrap: wrap;

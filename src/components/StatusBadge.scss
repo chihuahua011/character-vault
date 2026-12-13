@@ -1,0 +1,25 @@
+@use "../styles/variables" as vars;
+
+.status-badge {
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+
+    &--in-progress {
+        background-color: vars.$panel-border-color;
+        color: vars.$muted-text-color;
+    }
+
+    // The colours are the "success" green and the "unsaved" amber, each as a
+    // soft background with readable text.
+    &--completed {
+        background-color: rgba(vars.$success-color, 0.18);
+        color: vars.$success-color;
+    }
+
+    &--updated {
+        background-color: rgba(vars.$unsaved-color, 0.18);
+        color: vars.$unsaved-color;
+    }
+}

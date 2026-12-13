@@ -23,6 +23,21 @@
         }
     }
 
+    // The picture, with the status badge lying on its bottom left corner.
+    &__picture {
+        position: relative;
+        display: block;
+    }
+
+    // A solid background under the badge keeps it readable on any picture.
+    &__status {
+        position: absolute;
+        bottom: vars.$spacing-small;
+        left: vars.$spacing-small;
+        border-radius: 999px;
+        background-color: vars.$panel-color;
+    }
+
     &__details {
         display: flex;
         flex-direction: column;

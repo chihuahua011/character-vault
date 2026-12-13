@@ -1,0 +1,12 @@
+@use "../styles/variables" as vars;
+
+.character-status-control {
+    display: flex;
+    gap: vars.$spacing-small;
+    align-items: center;
+
+    &__button {
+        padding: 4px 10px;
+        font-size: 0.85rem;
+    }
+}

@@ -3,6 +3,7 @@ import type { Character } from "../types/character";
 import { formatEverything } from "../utils/exportFormatters";
 import { countApproximateTokens } from "../utils/tokenCounter";
 import AvatarImage from "./AvatarImage";
+import StatusBadge from "./StatusBadge";
 import TokenCount from "./TokenCount";
 import "./CharacterTile.scss";
 
@@ -54,14 +55,22 @@ function CharacterTile({
                 className="character-tile__open-button"
                 onClick={onOpenClicked}
             >
-                <AvatarImage
-                    charactersFolderPath={charactersFolderPath}
-                    folderName={folderName}
-                    avatarFileName={character.avatarFileName}
-                    avatarCrop={character.avatarCrop}
-                    characterName={character.name}
-                    isRound={false}
-                />
+                <span className="character-tile__picture">
+                    <AvatarImage
+                        charactersFolderPath={charactersFolderPath}
+                        folderName={folderName}
+                        avatarFileName={character.avatarFileName}
+                        avatarCrop={character.avatarCrop}
+                        characterName={character.name}
+                        isRound={false}
+                    />
+                    {/* Characters that are still in progress get no badge, to keep the tiles calm. */}
+                    {character.status !== "in-progress" && (
+                        <span className="character-tile__status">
+                            <StatusBadge status={character.status} />
+                        </span>
+                    )}
+                </span>
                 <span className="character-tile__details">
                     <span className="character-tile__name" title={displayName}>
                         {displayName}
