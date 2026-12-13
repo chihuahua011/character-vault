@@ -32,6 +32,12 @@ export interface AvatarCrop {
     focusY: number;
 }
 
+// Where a character is in its life. The user changes it with buttons.
+//   "in-progress": still being written (every new character starts here)
+//   "completed":   finished
+//   "updated":     finished, but changed afterwards
+export type CharacterStatus = "in-progress" | "completed" | "updated";
+
 export interface Character {
     // Lets us upgrade old files if we ever change this layout.
     schemaVersion: number;
@@ -44,6 +50,7 @@ export interface Character {
     avatarFileName: string | null;
     // null means "no crop chosen": the middle of the picture is shown.
     avatarCrop: AvatarCrop | null;
+    status: CharacterStatus;
     // Dates are stored as text such as "2026-12-09T14:30:00.000Z"
     createdAt: string;
     updatedAt: string;

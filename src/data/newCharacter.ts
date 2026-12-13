@@ -30,6 +30,7 @@ export function createNewCharacter(
         tags: [],
         avatarFileName: null,
         avatarCrop: null,
+        status: "in-progress",
         createdAt: nowAsText,
         updatedAt: nowAsText,
     };
@@ -44,6 +45,8 @@ export function createDuplicateOf(originalCharacter: Character): Character {
         // so editing the copy can never change the original by accident.
         ...structuredClone(originalCharacter),
         name: `${originalCharacter.name} (copy)`,
+        // A copy is new work, even when the original is finished.
+        status: "in-progress",
         createdAt: nowAsText,
         updatedAt: nowAsText,
     }

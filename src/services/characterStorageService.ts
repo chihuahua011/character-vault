@@ -2,6 +2,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { Character, LoadedCharacter } from "../types/character";
 import { sanitizeAvatarCrop } from "../utils/avatarCrop";
+import { sanitizeCharacterStatus } from "../utils/characterStatus";
 
 // What the Rust function hands back for each character folder it finds.
 interface LoadedCharacterFile {
@@ -54,6 +55,8 @@ export async function loadAllCharacters(
                         avatarFileName: parsedJson.avatarFileName ?? null,
                         // Files from before avatar crops existed have none.
                         avatarCrop: sanitizeAvatarCrop(parsedJson.avatarCrop),
+                        // Files from before statuses existed count as "in progress".
+                        status: sanitizeCharacterStatus(parsedJson.status),
                     },
                 });
             } else {
