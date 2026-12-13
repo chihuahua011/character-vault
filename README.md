@@ -37,6 +37,12 @@ comments throughout.
   default.
 - **Tags and search:** tag characters, search by name, tags or any text inside
   a character, and filter the list by one or more tags.
+- **Status:** mark a character as completed with a button in the editor, and
+  as updated when you change a finished one (and completed again once the
+  changes are used). Characters that are still being written are "in
+  progress". The library shows a badge on completed and updated tiles and has
+  filter buttons with counts (All, In progress, Completed, Updated) that work
+  together with the search and the tag filters.
 - **Avatar images:** give each character a picture. Large images are shrunk
   automatically and stored in the character's own folder.
 - **Avatar crop:** choose which part of the picture the round avatar shows, so
@@ -122,6 +128,7 @@ is also how custom fields work:
   "tags": ["fantasy", "bard"],
   "avatarFileName": "avatar-1765000000000.webp",
   "avatarCrop": { "zoom": 1.5, "focusX": 0.5, "focusY": 0.1 },
+  "status": "in-progress",
   "createdAt": "2026-12-09T14:30:00.000Z",
   "updatedAt": "2026-12-09T14:35:12.000Z"
 }
