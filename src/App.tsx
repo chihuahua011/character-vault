@@ -16,6 +16,7 @@ import {
     collectAllTags,
 } from "./utils/characterFilter";
 import { sortCharacters } from "./utils/characterSort";
+import { snapToAllowedTileWidth } from "./utils/libraryTileSize";
 import {
     askUserToPickFolder,
     checkFolder,
@@ -32,6 +33,10 @@ import {
     saveCustomSettingsFolderPath,
     writeSettings,
 } from "./services/settingsService";
+import {
+    loadSavedTileWidth,
+    saveTileWidth,
+} from "./services/libraryViewService";
 import { listenForCloseRequests } from "./services/windowService";
 import type { SettingsFormValues } from "./types/appSettings";
 import type { FolderCheckResult } from "./types/folderCheckResult";
@@ -64,6 +69,9 @@ function App() {
     const [appVersion, setAppVersion] = useState<string | null>(null);
     const [searchText, setSearchText] = useState("");
     const [selectedFilterTags, setSelectedFilterTags] = useState<string[]>([]);
+    // How wide the tiles of the library are at least (the slider).
+    const [tileMinWidthInPixels, setTileMinWidthInPixels] =
+        useState(loadSavedTileWidth);
 
     // Only a folder that passed the check counts as usable.
     const usableFolderPath = folderCheckResult?.isUsable
@@ -134,6 +142,12 @@ function App() {
                 ? activeFilterTags.filter((activeTag) => activeTag !== tag)
                 : [...activeFilterTags, tag],
         );
+    }
+
+    function handleTileMinWidthChanged(newWidthInPixels: number) {
+        const allowedWidth = snapToAllowedTileWidth(newWidthInPixels);
+        setTileMinWidthInPixels(allowedWidth);
+        saveTileWidth(allowedWidth);
     }
 
     function handleClearFiltersClicked() {
@@ -490,6 +504,8 @@ function App() {
                     onTagToggled={handleTagToggled}
                     onClearFiltersClicked={handleClearFiltersClicked}
                     unsavedFolderNames={unsavedFolderNames}
+                    tileMinWidthInPixels={tileMinWidthInPixels}
+                    onTileMinWidthChanged={handleTileMinWidthChanged}
                 />
             );
         }

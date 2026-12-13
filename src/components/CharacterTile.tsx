@@ -6,16 +6,15 @@ import AvatarImage from "./AvatarImage";
 import TokenCount from "./TokenCount";
 import "./CharacterTile.scss";
 
-// More tags than this are replaced by a "+3" chip, so a character with many
-// tags does not make its tile taller than the others.
-const MAX_VISIBLE_TAGS = 3;
-
 interface CharacterTileProps {
     charactersFolderPath: string;
     folderName: string;
     character: Character;
     // Only true while autosave is off and this character has edits not saved yet.
     hasUnsavedChanges: boolean;
+    // More tags than this are replaced by a "+3" chip, so a character with many
+    // tags does not make its tile taller than the others.
+    maxVisibleTags: number;
     onOpenClicked: () => void;
     onDuplicateClicked: () => void;
     onDeleteClicked: () => void;
@@ -28,6 +27,7 @@ function CharacterTile({
     folderName,
     character,
     hasUnsavedChanges,
+    maxVisibleTags,
     onOpenClicked,
     onDuplicateClicked,
     onDeleteClicked,
@@ -42,8 +42,8 @@ function CharacterTile({
         [character],
     );
 
-    const visibleTags = character.tags.slice(0, MAX_VISIBLE_TAGS);
-    const hiddenTags = character.tags.slice(MAX_VISIBLE_TAGS);
+    const visibleTags = character.tags.slice(0, maxVisibleTags);
+    const hiddenTags = character.tags.slice(maxVisibleTags);
     const displayName = character.name || "(unnamed)";
 
     return (

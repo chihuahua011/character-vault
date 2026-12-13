@@ -1,4 +1,11 @@
+import type { CSSProperties } from "react";
 import type { LoadedCharacter } from "../types/character";
+import {
+    getVisibleTagCount,
+    MAX_TILE_WIDTH_IN_PIXELS,
+    MIN_TILE_WIDTH_IN_PIXELS,
+    TILE_WIDTH_STEP_IN_PIXELS,
+} from "../utils/libraryTileSize";
 import CharacterTile from "./CharacterTile";
 import "./LibraryPage.scss";
 
@@ -25,6 +32,10 @@ interface LibraryPageProps {
 
     // Only filled while autosave is off: characters with edits not saved yet.
     unsavedFolderNames: string[];
+
+    // The smallest width a tile may have, set with the slider in the toolbar.
+    tileMinWidthInPixels: number;
+    onTileMinWidthChanged: (newWidthInPixels: number) => void;
 }
 
 // The start screen: every character as a tile in a grid, with the search box
@@ -44,6 +55,8 @@ function LibraryPage({
     onTagToggled,
     onClearFiltersClicked,
     unsavedFolderNames,
+    tileMinWidthInPixels,
+    onTileMinWidthChanged,
 }: LibraryPageProps) {
     const isFilterActive = searchText.trim() !== "" || activeTags.length > 0;
 
@@ -62,7 +75,15 @@ function LibraryPage({
         }
 
         return (
-            <ul className="library-page__grid">
+            <ul
+                className="library-page__grid"
+                // A CSS variable carries the chosen size into the stylesheet.
+                style={
+                    {
+                        "--tile-min-width": `${tileMinWidthInPixels}px`,
+                    } as CSSProperties
+                }
+            >
                 {characters.map((loadedCharacter) => (
                     <CharacterTile
                         key={loadedCharacter.folderName}
@@ -71,6 +92,9 @@ function LibraryPage({
                         character={loadedCharacter.character}
                         hasUnsavedChanges={unsavedFolderNames.includes(
                             loadedCharacter.folderName,
+                        )}
+                        maxVisibleTags={getVisibleTagCount(
+                            tileMinWidthInPixels,
                         )}
                         onOpenClicked={() =>
                             onCharacterOpened(loadedCharacter.folderName)
@@ -102,6 +126,19 @@ function LibraryPage({
                         onSearchTextChanged(event.target.value)
                     }
                 />
+                <label className="library-page__tile-size">
+                    Tile size
+                    <input
+                        type="range"
+                        min={MIN_TILE_WIDTH_IN_PIXELS}
+                        max={MAX_TILE_WIDTH_IN_PIXELS}
+                        step={TILE_WIDTH_STEP_IN_PIXELS}
+                        value={tileMinWidthInPixels}
+                        onChange={(event) =>
+                            onTileMinWidthChanged(Number(event.target.value))
+                        }
+                    />
+                </label>
                 <button onClick={onNewCharacterClicked}>+ New character</button>
             </div>
 

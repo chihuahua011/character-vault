@@ -24,7 +24,8 @@ comments throughout.
 - **Library:** the app opens on a grid of tiles, one per character, with the
   picture, name, first three tags and the size in tokens. Search by name, tags
   or any text, filter by tags, and duplicate or delete from a tile. Click a tile
-  to open the character; "← Library" (or Escape) closes it again. While a
+  to open the character; "← Library" (or Escape) closes it again. A slider
+  sets how big the tiles are, and the size is remembered. While a
   character is open, a list of all characters stays on the left.
 - **Personality sheet:** Appearance, Backstory, Traits, Speech style,
   Likes/Dislikes, Goals, Relationships and Sexual preferences.
@@ -257,16 +258,3 @@ git commit -am "release: v0.4.0"
 git tag v0.4.0
 git push origin dev --tags
 ```
-
-## Releases
-
-Releases are built by GitHub Actions (`.github/workflows/release.yml`). Merge
-`dev` into `main` and push `main`. If the version in `package.json` has no
-release yet, the workflow builds the AppImage on Ubuntu 22.04 and creates a
-**draft** release called `vX.Y.Z` with the file attached. A push to `main`
-that does not change the version builds nothing.
-
-Open the draft under Releases, check the notes and the file, and press
-**Publish release**. The Actions tab also has a "Run workflow" button that
-builds the current version again even when a release exists, which is useful
-when a build failed halfway.

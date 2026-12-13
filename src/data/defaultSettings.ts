@@ -12,13 +12,14 @@ function createBuiltInField(key: string, label: string): DefaultFieldDefinition 
 // settings page brings these back.
 export const BUILT_IN_PERSONALITY_FIELDS: DefaultFieldDefinition[] = [
     createBuiltInField("appearance", "Appearance"),
+    createBuiltInField("personality", "Personality"),
+    createBuiltInField("quirks", "Quirks"),
     createBuiltInField("backstory", "Backstory"),
-    createBuiltInField("traits", "Traits"),
-    createBuiltInField("speech-style", "Speech style"),
-    createBuiltInField("likes-dislikes", "Likes/Dislikes"),
     createBuiltInField("goals", "Goals"),
+    createBuiltInField("clothes", "Clothes"),
+    createBuiltInField("likes-dislikes", "Likes/Dislikes"),
     createBuiltInField("relationships", "Relationships"),
-    createBuiltInField("sexual-preferences", "Sexual preferences"),
+    createBuiltInField("speech-style", "Speech style"),
 ];
 
 export const BUILT_IN_CONTEXT_FIELDS: DefaultFieldDefinition[] = [

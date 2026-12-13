@@ -25,6 +25,21 @@
         }
     }
 
+    // The label text and the slider, side by side.
+    &__tile-size {
+        display: flex;
+        gap: vars.$spacing-small;
+        align-items: center;
+        color: vars.$muted-text-color;
+        font-size: 0.85rem;
+        white-space: nowrap;
+
+        input {
+            width: 120px;
+            accent-color: vars.$accent-color;
+        }
+    }
+
     &__tags {
         display: flex;
         flex-wrap: wrap;
@@ -54,11 +69,11 @@
         color: vars.$muted-text-color;
     }
 
-    // As many columns as fit, each at least 220px wide, sharing the free
+    // As many columns as fit, each at least as wide as the slider says, sharing the free
     // space. The grid adapts to the window size without any code.
     &__grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(var(--tile-min-width, 220px), 1fr));
         gap: vars.$spacing-medium;
         margin: 0;
         padding: 0;
