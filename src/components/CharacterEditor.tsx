@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { useSettings } from "../contexts/SettingsContext";
-import type { Character, CharacterField, Greeting } from "../types/character";
+import type {
+    Character,
+    CharacterField,
+    CharacterStatus,
+    Greeting,
+} from "../types/character";
 import AvatarImage from "./AvatarImage";
+import CharacterStatusControl from "./CharacterStatusControl";
 import ExportPanel from "./ExportPanel";
 import FieldSheetEditor from "./FieldSheetEditor";
 import GreetingsEditor from "./GreetingsEditor";
@@ -19,6 +25,7 @@ interface CharacterEditorProps {
     // Called when the user leaves the name box (clicks elsewhere or presses Tab).
     onNameEditingFinished: () => void;
     onTagsChanged: (newTags: string[]) => void;
+    onStatusChanged: (newStatus: CharacterStatus) => void;
     onChooseAvatarClicked: () => void;
     onCropAvatarClicked: () => void;
     onRemoveAvatarClicked: () => void;
@@ -40,6 +47,7 @@ function CharacterEditor({
     onNameChanged,
     onNameEditingFinished,
     onTagsChanged,
+    onStatusChanged,
     onChooseAvatarClicked,
     onCropAvatarClicked,
     onRemoveAvatarClicked,
@@ -147,6 +155,11 @@ function CharacterEditor({
                             Delete
                         </button>
                     </div>
+
+                    <CharacterStatusControl
+                        status={character.status}
+                        onStatusChanged={onStatusChanged}
+                    />
 
                     <TagEditor
                         tags={character.tags}

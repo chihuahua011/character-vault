@@ -15,6 +15,11 @@ import {
     characterMatchesFilters,
     collectAllTags,
 } from "./utils/characterFilter";
+import {
+    characterMatchesStatusFilter,
+    countCharactersByStatus,
+    type StatusFilter,
+} from "./utils/characterStatus";
 import { sortCharacters } from "./utils/characterSort";
 import { snapToAllowedTileWidth } from "./utils/libraryTileSize";
 import {
@@ -69,6 +74,7 @@ function App() {
     const [appVersion, setAppVersion] = useState<string | null>(null);
     const [searchText, setSearchText] = useState("");
     const [selectedFilterTags, setSelectedFilterTags] = useState<string[]>([]);
+    const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
     // How wide the tiles of the library are at least (the slider).
     const [tileMinWidthInPixels, setTileMinWidthInPixels] =
         useState(loadSavedTileWidth);
@@ -124,13 +130,19 @@ function App() {
         characters,
         settings.characterSortOrder,
     );
-    const visibleCharacters = sortedCharacters.filter((loadedCharacter) =>
-        characterMatchesFilters(
-            loadedCharacter.character,
-            searchText,
-            activeFilterTags,
-        ),
+    const visibleCharacters = sortedCharacters.filter(
+        (loadedCharacter) =>
+            characterMatchesFilters(
+                loadedCharacter.character,
+                searchText,
+                activeFilterTags,
+            ) &&
+            characterMatchesStatusFilter(
+                loadedCharacter.character.status,
+                statusFilter,
+            ),
     );
+    const statusCounts = countCharactersByStatus(characters);
 
     // The sidebar (character list) only shows while a character is open.
     const isSidebarVisible =
@@ -153,6 +165,7 @@ function App() {
     function handleClearFiltersClicked() {
         setSearchText("");
         setSelectedFilterTags([]);
+        setStatusFilter("all");
     }
 
     // Ask Tauri which version this app is. It reads the number from tauri.conf.json.
@@ -503,6 +516,9 @@ function App() {
                     activeTags={activeFilterTags}
                     onTagToggled={handleTagToggled}
                     onClearFiltersClicked={handleClearFiltersClicked}
+                    statusFilter={statusFilter}
+                    onStatusFilterChanged={setStatusFilter}
+                    statusCounts={statusCounts}
                     unsavedFolderNames={unsavedFolderNames}
                     tileMinWidthInPixels={tileMinWidthInPixels}
                     onTileMinWidthChanged={handleTileMinWidthChanged}
@@ -528,6 +544,9 @@ function App() {
                 }
                 onTagsChanged={(newTags) =>
                     updateCharacter(folderName, { tags: newTags })
+                }
+                onStatusChanged={(newStatus) =>
+                    updateCharacter(folderName, { status: newStatus })
                 }
                 onChooseAvatarClicked={() =>
                     handleChooseAvatarClicked(folderName)
